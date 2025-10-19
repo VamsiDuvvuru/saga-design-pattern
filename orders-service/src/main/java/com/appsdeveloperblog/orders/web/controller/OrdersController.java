@@ -8,11 +8,13 @@ import com.appsdeveloperblog.orders.service.OrderHistoryService;
 import com.appsdeveloperblog.orders.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/orders")
@@ -28,7 +30,7 @@ public class OrdersController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public CreateOrderResponse placeOrder(@RequestBody @Valid CreateOrderRequest request) {
+    public CreateOrderResponse placeOrder(@RequestBody @Valid CreateOrderRequest request) throws BeansException {
         var order = new Order();
         BeanUtils.copyProperties(request, order);
         Order createdOrder = orderService.placeOrder(order);
@@ -41,10 +43,12 @@ public class OrdersController {
     @GetMapping("/{orderId}/history")
     @ResponseStatus(HttpStatus.OK)
     public List<OrderHistoryResponse> getOrderHistory(@PathVariable UUID orderId) {
-        return orderHistoryService.findByOrderId(orderId).stream().map(orderHistory -> {
+        return orderHistoryService.findByOrderId(orderId)
+                .stream()
+                .map(orderHistory -> {
             OrderHistoryResponse orderHistoryResponse = new OrderHistoryResponse();
             BeanUtils.copyProperties(orderHistory, orderHistoryResponse);
             return orderHistoryResponse;
-        }).toList();
+        }).collect(Collectors.toList());
     }
 }

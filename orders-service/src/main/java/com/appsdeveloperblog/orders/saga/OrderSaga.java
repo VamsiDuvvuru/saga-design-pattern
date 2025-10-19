@@ -16,6 +16,13 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 
+/*
+    Saga to manage the order process across multiple services:
+    1. Listens for OrderCreatedEvent to reserve product.
+    2. Listens for ProductReservedEvent to process payment.
+    3. Listens for PaymentProcessedEvent to approve order.
+    4. Listens for OrderApprovedEvent to update order history.
+*/
 @Component
 @KafkaListener(topics={
         "${orders.events.topic.name}",
