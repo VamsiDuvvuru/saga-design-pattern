@@ -37,7 +37,12 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public void cancelReservation(Product productToCancel, UUID orderId) {
-        ProductEntity productEntity = productRepository.findById(productToCancel.getId()).orElseThrow();
+        ProductEntity productEntity;
+        try{
+            productEntity = productRepository.findById(productToCancel.getId()).orElseThrow();
+        } catch (Exception e) {
+            throw new ProductInsufficientQuantityException(productToCancel.getId(), orderId);
+        }
         productEntity.setQuantity(productEntity.getQuantity() + productToCancel.getQuantity());
         productRepository.save(productEntity);
     }
@@ -51,6 +56,17 @@ public class ProductServiceImpl implements ProductService {
         productRepository.save(productEntity);
 
         return new Product(productEntity.getId(), product.getName(), product.getPrice(), product.getQuantity());
+    }
+
+    @Override
+    public List<Product> findById(String productId) throws Exception {
+        try{
+            ProductEntity productEntity = productRepository.findById(UUID.fromString(productId)).orElseThrow();
+            return List.of(new Product(productEntity.getId(), productEntity.getName(),
+                    productEntity.getPrice(), productEntity.getQuantity()));
+        } catch (Exception e){
+            throw new Exception(productId);
+        }
     }
 
     @Override

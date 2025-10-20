@@ -10,4 +10,6 @@ public interface ProductService {
     Product reserve(Product desiredProduct, UUID orderId);
     void cancelReservation(Product productToCancel, UUID orderId);
     Product save(Product product);
+
+    List<Product> findById(String productId) throws Exception;
 }

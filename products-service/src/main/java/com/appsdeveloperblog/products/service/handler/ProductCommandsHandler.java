@@ -1,6 +1,8 @@
 package com.appsdeveloperblog.products.service.handler;
 
 import com.appsdeveloperblog.core.dto.Product;
+import com.appsdeveloperblog.core.dto.commands.CancelProductReservationCommand;
+import com.appsdeveloperblog.core.dto.commands.ProductReservationCancelledEvent;
 import com.appsdeveloperblog.core.dto.commands.ReserveProductCommand;
 import com.appsdeveloperblog.core.dto.events.ProductReservationFailedEvent;
 import com.appsdeveloperblog.core.dto.events.ProductReservedEvent;
@@ -49,4 +51,19 @@ public class ProductCommandsHandler {
             kafkaTemplate.send(productEventsTopicName, productReservationFailedEvent);
         }
     }
+
+    @KafkaHandler
+    public void handleCommand(CancelProductReservationCommand cancelProductReservationCommand) {
+        Product productToCancel = new Product(cancelProductReservationCommand.getProductId(),
+                cancelProductReservationCommand.getProductQuantity());
+        productService.cancelReservation(productToCancel, cancelProductReservationCommand.getOrderId());
+
+        ProductReservationCancelledEvent productReservationCancelledEvent =
+                new ProductReservationCancelledEvent(cancelProductReservationCommand.getProductId(),
+                        cancelProductReservationCommand.getOrderId());
+
+        kafkaTemplate.send(productEventsTopicName , productReservationCancelledEvent);
+    }
+
 }
+

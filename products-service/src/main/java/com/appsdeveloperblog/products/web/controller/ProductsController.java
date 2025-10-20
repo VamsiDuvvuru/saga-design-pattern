@@ -37,4 +37,10 @@ public class ProductsController {
         BeanUtils.copyProperties(result, productCreationResponse);
         return productCreationResponse;
     }
+
+    @GetMapping("/{productId}/status/all")
+    @ResponseStatus(HttpStatus.OK)
+    public List<Product> getAllProducts( @PathVariable("productId") String productId) throws Exception {
+        return productService.findById(productId);
+    }
 }
